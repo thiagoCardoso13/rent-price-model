@@ -18,7 +18,7 @@ Backtest over 2023Q3 to 2025Q2 (8 quarters, 2,412 municipality-quarters scored b
 |---|---|---|---|
 | Last published rent | 63.44 | 9.09% | 4.56% |
 | Same quarter last year, scaled | 68.89 | 10.02% | 5.55% |
-| Gradient boosting (best of 12 variants) | 52.74 | 7.56% | 4.40% |
+| Gradient boosting (best of 12 variants, squared loss) | 52.24 | 7.49% | 4.31% |
 | **Shrinkage toward the comarca, with market trend (chosen)** | 52.95 | 7.51% | 4.53% |
 
 **Honest reading.** Shrinkage and gradient boosting cut the unweighted error by about 17% against
