@@ -91,16 +91,16 @@ stages:
       size: 2933
     - path: src/rentmodel/features.py
       hash: md5
-      md5: f1f0912033d0f9207d661151e26f843f
-      size: 4112
+      md5: 5c5b578a9804a1fb10b3f10b6995cef4
+      size: 4255
     - path: src/rentmodel/intervals.py
       hash: md5
       md5: 7e13d7a52523146dece0aa949cf65ece
       size: 3233
     - path: src/rentmodel/models.py
       hash: md5
-      md5: 7c5f00b67523cb31e12389f1618f01f4
-      size: 3043
+      md5: 3517bfaa796f3f653593fdf05972f218
+      size: 3075
     - path: src/rentmodel/train.py
       hash: md5
       md5: b9937e1030f90d5c362b7b4e0cc0c9e3

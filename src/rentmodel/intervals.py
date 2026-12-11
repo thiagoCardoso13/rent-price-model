@@ -46,11 +46,12 @@ def backtest_intervals(
     model: Forecaster,
     targets: list[pd.Period],
     level: float = LEVEL,
+    allow_final: bool = False,
 ) -> pd.DataFrame:
     """Forecasts with lo/hi for each target, calibrated only on earlier targets."""
     earliest = targets[0] - CALIBRATION_QUARTERS
     all_targets = list(pd.period_range(earliest, targets[-1], freq="Q"))
-    res = run_backtest(panel, {"m": model}, targets=all_targets)
+    res = run_backtest(panel, {"m": model}, targets=all_targets, allow_final=allow_final)
     out = []
     for t in targets:
         cal = res[(res.target >= t - CALIBRATION_QUARTERS) & (res.target < t)]

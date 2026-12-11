@@ -65,8 +65,11 @@ def make_features(history: pd.DataFrame, origin: pd.Period) -> pd.DataFrame:
     both["g"] = np.log(both.now / both.before)
     both["province"] = info.province.reindex(both.index)
     f["market_growth"] = _wavg(both.g, both.w) if len(both) else np.nan
-    prov_g = both.groupby("province").apply(lambda g: _wavg(g.g, g.w), include_groups=False)
-    f["province_growth"] = info.province.map(prov_g)
+    if both.empty:  # e.g. the origin quarter has no published rent at all
+        prov_g = pd.Series(dtype=float)
+    else:
+        prov_g = both.groupby("province").apply(lambda g: _wavg(g.g, g.w), include_groups=False)
+    f["province_growth"] = info.province.map(prov_g).astype(float)
     f["target_quarter"] = (origin + 1).quarter
     return f
 

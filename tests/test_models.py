@@ -123,3 +123,12 @@ def test_coverage_table_counts_inside_the_interval():
     df["lo"], df["hi"] = df.actual * 0.99, df.actual * 1.01
     df.loc[:9, "hi"] = df.actual - 1  # 10 misses
     assert coverage_table(df).loc["all", "coverage_pct"] == pytest.approx(90.0)
+
+
+def test_features_survive_an_origin_quarter_without_any_rent():
+    p = make_panel()
+    origin = pd.Period("2024Q4")
+    p.loc[p.quarter == origin, "rent"] = np.nan  # nothing published at the origin
+    f = make_features(p[p.quarter <= origin], origin)
+    assert len(f) == 12 and f.province_growth.isna().all() and f.market_growth.isna().all()
+    assert shrinkage()(p[p.quarter <= origin], origin).notna().all()
