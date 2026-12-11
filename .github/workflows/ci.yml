@@ -28,3 +28,18 @@ jobs:
       - run: PYTHONPATH=src python -m rentmodel.fixture data/raw
       - run: dvc repro --downstream clean
       - run: test -s docs/models.md && test -s docs/evaluation.md
+
+  container:
+    # Builds the API image on synthetic data and checks it answers.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --build-arg SOURCE=fixture -t rent-api .
+      - run: docker run -d --name api -p 8000:8000 rent-api
+      - run: |
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf localhost:8000/health
+          curl -sf -X POST localhost:8000/predict -H 'content-type: application/json' \
+            -d '{"code":"08000"}' | tee /dev/stderr | grep -q '"forecast_eur"'
+      - if: failure()
+        run: docker logs api

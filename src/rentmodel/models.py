@@ -4,7 +4,6 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingRegressor
 
 from rentmodel.features import FEATURES, make_features
 
@@ -41,6 +40,8 @@ def gradient_boosting(
         train = training_set(history, origin)
         if train.empty or train.target.nunique() < MIN_TRAIN_ORIGINS:
             return pd.Series(dtype=float)
+        from sklearn.ensemble import HistGradientBoostingRegressor  # not needed to serve
+
         w = None
         if weight == "sqrt_contracts":
             w = np.sqrt(train.contracts_mean4.clip(lower=1))

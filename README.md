@@ -3,7 +3,7 @@
 Forecast of the average monthly rent per municipality in Catalonia for the next quarter, with data
 versioning, experiment tracking and a prediction API.
 
-**Status:** phase 4 done (reproducible DVC pipeline). Final test not run, API not built.
+**Status:** phase 5 done (API and container). Final test not run, report not published.
 
 **What it predicts, and what it cannot:** the open data has no property features (size, rooms,
 type), so the target is the *municipality-level average rent of new contracts in a quarter*, not
@@ -53,6 +53,30 @@ PYTHONPATH=src .venv/bin/python -m rentmodel.evaluate # backtest the baselines, 
 .venv/bin/pip install -r requirements-train.txt
 PYTHONPATH=src .venv/bin/python -m rentmodel.train    # all variants, MLflow, docs/models.md
 ```
+
+## API
+
+Forecast for the quarter after the latest data (now 2026Q3), for any municipality of Catalonia
+that has ever had a published rent.
+
+```bash
+docker build -t rent-api .            # downloads the open data and cleans it at build time
+docker run -p 8000:8000 rent-api
+curl -X POST localhost:8000/predict -H 'content-type: application/json' -d '{"code":"17079"}'
+```
+
+```json
+{"name": "Girona", "target_quarter": "2026Q3", "forecast_eur": 824.68,
+ "interval_low_eur": 786.06, "interval_high_eur": 891.4, "interval_level": 0.8,
+ "contracts_last_quarter": 618, "model": "shrinkage_k10_trend", "warnings": []}
+```
+
+Also `GET /health` and `GET /municipalities?q=girona` (find a code). Interactive docs at `/docs`.
+Small municipalities (fewer than 10 contracts last quarter) get a warning, because their rent is a
+noisy mean; unknown codes return 404, and municipalities that never had a published rent return
+422 with the reason. Without Docker: `PYTHONPATH=src uvicorn api.main:app` after the pipeline ran.
+The forecast is the chosen model of the backtest; the 80% interval is calibrated on its errors over
+the last 8 quarters. It has not yet been checked on the held-out final test.
 
 ## Pipeline
 

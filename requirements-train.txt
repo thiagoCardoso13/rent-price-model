@@ -1,4 +1,5 @@
 -r requirements.txt
+scikit-learn>=1.5
 mlflow-skinny>=2.16
 sqlalchemy>=2
 alembic>=1.13
