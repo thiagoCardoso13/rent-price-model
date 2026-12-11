@@ -1,0 +1,4 @@
+-r requirements.txt
+mlflow-skinny>=2.16
+sqlalchemy>=2
+alembic>=1.13
