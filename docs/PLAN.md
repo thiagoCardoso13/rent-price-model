@@ -92,7 +92,7 @@ tests/
 3. **Models (done 2026-12-11).** Shrinkage, gradient boosting, quantile intervals, all logged in MLflow. Pick one on the backtest only.
 4. **DVC pipeline (done 2026-12-11).** `dvc repro` reproduces everything from the raw download; CI runs it on a small fixture.
 5. **API (done 2026-12-11).** `POST /predict` (municipality code, quarter) returning estimate, interval, contracts last quarter and a warning flag for small municipalities. Container image, contract test in CI.
-6. **Final test and report.** Run the final test once, write `docs/final_test.md`, publish the report on Pages with the limits stated. Then demo GIF, portfolio card, LinkedIn Projects entry, post.
+6. **Final test and report (final test run once on 2026-12-11).** Run the final test once, write `docs/final_test.md`, publish the report on Pages with the limits stated. Then demo GIF, portfolio card, LinkedIn Projects entry, post.
 
 ## Risks
 

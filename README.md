@@ -3,33 +3,37 @@
 Forecast of the average monthly rent per municipality in Catalonia for the next quarter, with data
 versioning, experiment tracking and a prediction API.
 
-**Status:** phase 5 done (API and container). Final test not run, report not published.
+**Status:** complete. Final test run once, report published.
 
 **What it predicts, and what it cannot:** the open data has no property features (size, rooms,
 type), so the target is the *municipality-level average rent of new contracts in a quarter*, not
 the price of one flat. A rent is only published when a municipality has 10 or more new contracts
 in the quarter, so small municipalities are mostly missing. See [Data notes](docs/DATA.md).
 
-## Results so far
+**[Read the report](https://thiagocardoso13.github.io/rent-price-model/)**
 
-Backtest over 2023Q3 to 2025Q2 (8 quarters, 2,412 municipality-quarters scored by every model):
+## Results
 
-| Model | MAE (EUR/month) | MAPE | MAPE weighted by contracts |
-|---|---|---|---|
-| Last published rent | 63.44 | 9.09% | 4.56% |
-| Same quarter last year, scaled | 68.89 | 10.02% | 5.55% |
-| Gradient boosting (best of 12 variants, squared loss) | 52.24 | 7.49% | 4.31% |
-| **Shrinkage toward the comarca, with market trend (chosen)** | 52.95 | 7.51% | 4.53% |
+| Model | Backtest MAPE (8 quarters, used to choose) | Final test MAPE (4 held-out quarters, run once) |
+|---|---|---|
+| Last published rent | 9.09% | 8.96% |
+| Same quarter last year, scaled | 10.02% | 9.19% |
+| **Shrinkage toward the comarca, with market trend (chosen)** | 7.51% | **7.39%** |
 
-**Honest reading.** Shrinkage and gradient boosting cut the unweighted error by about 17% against
-the last published rent, almost all of it in small municipalities (MAPE under 10 contracts: 14.5%
-to 11.4%). For large municipalities, where most contracts are, last value is already about as good
-as anything (weighted MAPE 4.5% against 4.5%), and the top variants differ by less than the noise.
-The chosen model is the hand-built one because it is simpler and as accurate. The final test period
-(2025Q3 to 2026Q2) is untouched. 80% intervals cover 77% in the backtest, and only 68% for
-municipalities with 100 or more contracts. Details: [Evaluation](docs/evaluation.md),
+On the held-out quarters (2025Q3 to 2026Q2) the chosen model cut the error by 18% against the last
+published rent, was ahead in all 4 quarters, and still led (7.64% against 9.34%) when every rent I
+derived for 2026Q1 was removed. Its 80% intervals covered 81% of outcomes there.
+
+**Honest reading.** The gain is almost all in small municipalities (MAPE under 10 contracts: 14.3%
+to 11.4%); for large ones, where most contracts are, last value is already close (4.7% against
+4.2%). Gradient boosting tied the chosen model within noise, so the hand-built one stayed because
+it is simpler. The selection rule was tightened after I saw the first run, and the backtest
+intervals covered only 77% (68% for the largest municipalities), so interval calibration is not
+stable. Details: [Final test](docs/final_test.md), [Evaluation](docs/evaluation.md),
 [Model notes](docs/models.md).
 
+- [Report](https://thiagocardoso13.github.io/rent-price-model/)
+- [Final test](docs/final_test.md)
 - [Plan](docs/PLAN.md)
 - [Evaluation](docs/evaluation.md)
 - [Model notes](docs/models.md)
@@ -52,6 +56,7 @@ PYTHONPATH=src .venv/bin/python -m rentmodel.clean    # build data/processed/pan
 PYTHONPATH=src .venv/bin/python -m rentmodel.evaluate # backtest the baselines, write docs/evaluation.md
 .venv/bin/pip install -r requirements-train.txt
 PYTHONPATH=src .venv/bin/python -m rentmodel.train    # all variants, MLflow, docs/models.md
+PYTHONPATH=src .venv/bin/python scripts/build_report.py  # rebuild docs/index.html (needs the final test file)
 ```
 
 ## API
@@ -75,8 +80,8 @@ Also `GET /health` and `GET /municipalities?q=girona` (find a code). Interactive
 Small municipalities (fewer than 10 contracts last quarter) get a warning, because their rent is a
 noisy mean; unknown codes return 404, and municipalities that never had a published rent return
 422 with the reason. Without Docker: `PYTHONPATH=src uvicorn api.main:app` after the pipeline ran.
-The forecast is the chosen model of the backtest; the 80% interval is calibrated on its errors over
-the last 8 quarters. It has not yet been checked on the held-out final test.
+The forecast is the chosen model; the 80% interval is calibrated on its errors over the last 8
+quarters.
 
 ## Pipeline
 
