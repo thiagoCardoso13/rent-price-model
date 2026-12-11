@@ -12,6 +12,8 @@ in the quarter, so small municipalities are mostly missing. See [Data notes](doc
 
 **[Read the report](https://thiagocardoso13.github.io/rent-price-model/)**
 
+![Held-out test, where the gain is, and a live forecast](docs/demo.gif)
+
 ## Results
 
 | Model | Backtest MAPE (8 quarters, used to choose) | Final test MAPE (4 held-out quarters, run once) |
