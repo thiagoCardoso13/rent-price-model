@@ -17,7 +17,7 @@ from rentmodel.backtest import BACKTEST_TARGETS, common_rows, metrics, run_backt
 from rentmodel.baselines import MODELS as BASELINES
 from rentmodel.evaluate import md
 from rentmodel.features import FEATURES
-from rentmodel.intervals import backtest_intervals, coverage_table
+from rentmodel.intervals import LEVEL, backtest_intervals, coverage_table
 
 NO_POPULATION = [c for c in FEATURES if c not in ("log_population", "contracts_per_1000")]
 
@@ -134,6 +134,13 @@ In {wins[0]} of {wins[1]} backtest quarters `{chosen}` has a lower MAPE than las
   province and market growth, population, quarter).
 """
     ivals = backtest_intervals(panel, VARIANTS[chosen][2], BACKTEST_TARGETS[2:])
+    cov = coverage_table(ivals).rename_axis("size bucket")
+    worst = cov.iloc[1:].coverage_pct.idxmin()
+    cov_note = (
+        f"Overall coverage is {cov.loc['all', 'coverage_pct']:.0f}% against the {LEVEL:.0%} "
+        f"target; the lowest is {cov.loc[worst, 'coverage_pct']:.0f}% in the {worst} bucket. "
+        "The widths are not tuned further."
+    )
     text += f"""
 ## Prediction intervals
 
@@ -142,11 +149,9 @@ uses only the log errors of the same model over the previous 8 target quarters, 
 bucket. Scored on {BACKTEST_TARGETS[2]} to {BACKTEST_TARGETS[-1]}, the quarters that have a full
 calibration window ahead of them. Coverage should be near 80%.
 
-{md(coverage_table(ivals).rename_axis('size bucket'))}
+{md(cov)}
 
-Coverage is a little under the 80% target overall (the interval is calibrated on past errors, and
-errors in the largest municipalities were larger in the scored quarters than in the window before
-them), and clearly under for municipalities with 100 or more contracts. Not tuned further.
+{cov_note}
 """
     Path("docs/models.md").write_text(text)
     print(text)

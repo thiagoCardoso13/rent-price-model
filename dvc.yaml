@@ -1,0 +1,49 @@
+# Run with the project's Python first on PATH, e.g. `PATH=.venv/bin:$PATH dvc repro`.
+# The download stage has no dependency on the network, so it re-runs only when its code changes.
+# To fetch fresh data: `dvc repro --force ingest`.
+stages:
+  ingest:
+    cmd: PYTHONPATH=src python -m rentmodel.ingest
+    deps:
+      - src/rentmodel/ingest.py
+      - src/rentmodel/sources.py
+    outs:
+      - data/raw
+
+  clean:
+    cmd: PYTHONPATH=src python -m rentmodel.clean
+    deps:
+      - data/raw
+      - src/rentmodel/clean.py
+      - src/rentmodel/sources.py
+    outs:
+      - data/processed/panel.parquet
+      - data/processed/annual.parquet
+
+  evaluate:
+    cmd: PYTHONPATH=src python -m rentmodel.evaluate
+    deps:
+      - data/processed/panel.parquet
+      - src/rentmodel/evaluate.py
+      - src/rentmodel/backtest.py
+      - src/rentmodel/baselines.py
+    outs:
+      - data/processed/backtest_baselines.parquet
+      - docs/evaluation.md:
+          cache: false
+
+  train:
+    cmd: PYTHONPATH=src python -m rentmodel.train
+    deps:
+      - data/processed/panel.parquet
+      - src/rentmodel/train.py
+      - src/rentmodel/models.py
+      - src/rentmodel/features.py
+      - src/rentmodel/intervals.py
+      - src/rentmodel/backtest.py
+      - src/rentmodel/baselines.py
+      - src/rentmodel/evaluate.py
+    outs:
+      - data/processed/backtest_variants.parquet
+      - docs/models.md:
+          cache: false

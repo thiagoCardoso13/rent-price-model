@@ -13,3 +13,18 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest -q
+
+  pipeline:
+    # Runs the DVC stages from cleaning to training on synthetic raw files (no network).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-train.txt
+      - run: PYTHONPATH=src python -m rentmodel.fixture data/raw
+      - run: dvc repro --downstream clean
+      - run: test -s docs/models.md && test -s docs/evaluation.md

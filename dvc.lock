@@ -1,0 +1,116 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: PYTHONPATH=src python -m rentmodel.ingest
+    deps:
+    - path: src/rentmodel/ingest.py
+      hash: md5
+      md5: d34507b6c4d26c10bb2deda5c922dae1
+      size: 1148
+    - path: src/rentmodel/sources.py
+      hash: md5
+      md5: a6d8a191a386cc0a627294e58d135c21
+      size: 1433
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: cb303e9c99163b1451ac0f241fb68083.dir
+      size: 38952426
+      nfiles: 3
+  clean:
+    cmd: PYTHONPATH=src python -m rentmodel.clean
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: cb303e9c99163b1451ac0f241fb68083.dir
+      size: 38952426
+      nfiles: 3
+    - path: src/rentmodel/clean.py
+      hash: md5
+      md5: 33fc1ba447a74a1694be1382b4dd881e
+      size: 6265
+    - path: src/rentmodel/sources.py
+      hash: md5
+      md5: a6d8a191a386cc0a627294e58d135c21
+      size: 1433
+    outs:
+    - path: data/processed/annual.parquet
+      hash: md5
+      md5: fd4d432fed89ed983c1b114e898e646d
+      size: 95356
+    - path: data/processed/panel.parquet
+      hash: md5
+      md5: a4e1aa9786380202c137a77dc105841a
+      size: 165473
+  evaluate:
+    cmd: PYTHONPATH=src python -m rentmodel.evaluate
+    deps:
+    - path: data/processed/panel.parquet
+      hash: md5
+      md5: a4e1aa9786380202c137a77dc105841a
+      size: 165473
+    - path: src/rentmodel/backtest.py
+      hash: md5
+      md5: 70b48f5d282efc6c7062806487ca5bec
+      size: 4330
+    - path: src/rentmodel/baselines.py
+      hash: md5
+      md5: cd52159b51e9db37e01772b0e8a91eb8
+      size: 1864
+    - path: src/rentmodel/evaluate.py
+      hash: md5
+      md5: 3acccd739a64a52857e1637a44a6a4d5
+      size: 2933
+    outs:
+    - path: data/processed/backtest_baselines.parquet
+      hash: md5
+      md5: 354e1657d3a111f74ef25e30e70039bd
+      size: 99632
+    - path: docs/evaluation.md
+      hash: md5
+      md5: 1f8d1306ebe266872ee49e6d9282ef21
+      size: 4279
+  train:
+    cmd: PYTHONPATH=src python -m rentmodel.train
+    deps:
+    - path: data/processed/panel.parquet
+      hash: md5
+      md5: a4e1aa9786380202c137a77dc105841a
+      size: 165473
+    - path: src/rentmodel/backtest.py
+      hash: md5
+      md5: 70b48f5d282efc6c7062806487ca5bec
+      size: 4330
+    - path: src/rentmodel/baselines.py
+      hash: md5
+      md5: cd52159b51e9db37e01772b0e8a91eb8
+      size: 1864
+    - path: src/rentmodel/evaluate.py
+      hash: md5
+      md5: 3acccd739a64a52857e1637a44a6a4d5
+      size: 2933
+    - path: src/rentmodel/features.py
+      hash: md5
+      md5: f1f0912033d0f9207d661151e26f843f
+      size: 4112
+    - path: src/rentmodel/intervals.py
+      hash: md5
+      md5: 7e13d7a52523146dece0aa949cf65ece
+      size: 3233
+    - path: src/rentmodel/models.py
+      hash: md5
+      md5: 7c5f00b67523cb31e12389f1618f01f4
+      size: 3043
+    - path: src/rentmodel/train.py
+      hash: md5
+      md5: b9937e1030f90d5c362b7b4e0cc0c9e3
+      size: 7088
+    outs:
+    - path: data/processed/backtest_variants.parquet
+      hash: md5
+      md5: 5e5a397fa8dad593bbe438312adb5bfb
+      size: 1085117
+    - path: docs/models.md
+      hash: md5
+      md5: 154a7f7533fbde19c278afb28f531a83
+      size: 4723

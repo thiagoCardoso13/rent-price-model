@@ -91,6 +91,4 @@ calibration window ahead of them. Coverage should be near 80%.
 | 30-99 | 527 | 78.56 | 17.07 |
 | 100+ | 288 | 68.06 | 11.35 |
 
-Coverage is a little under the 80% target overall (the interval is calibrated on past errors, and
-errors in the largest municipalities were larger in the scored quarters than in the window before
-them), and clearly under for municipalities with 100 or more contracts. Not tuned further.
+Overall coverage is 77% against the 80% target; the lowest is 68% in the 100+ bucket. The widths are not tuned further.
