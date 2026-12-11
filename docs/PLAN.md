@@ -88,7 +88,7 @@ tests/
 
 0. **Data check (done 2026-12-11).** Download, document the schema and gaps in `docs/DATA.md`, confirm the licence, decide on enrichment. Repo, CI, empty package.
 1. **Ingestion and cleaning (done 2026-12-11).** Download stage, disjoint quarters, annual history, anonymised rows kept as missing. Tests on parsing and the period logic.
-2. **Baselines and backtest harness.** Baselines A and B, the rolling-origin loop, metrics, `docs/evaluation.md`. The final test is not touched.
+2. **Baselines and backtest harness (done 2026-12-11).** Baselines A and B, the rolling-origin loop, metrics, `docs/evaluation.md`. The final test is not touched.
 3. **Models.** Shrinkage, gradient boosting, quantile intervals, all logged in MLflow. Pick one on the backtest only.
 4. **DVC pipeline.** `dvc repro` reproduces everything from the raw download; CI runs it on a small fixture.
 5. **API.** `POST /predict` (municipality code, quarter) returning estimate, interval, contracts last quarter and a warning flag for small municipalities. Container image, contract test in CI.
