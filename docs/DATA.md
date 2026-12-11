@@ -29,13 +29,27 @@ Of 413 municipalities with fewer than 10 contracts, only 64 still show one. The 
 municipalities without a rent are 781 of 26,449 (3%), so a model that scores only municipalities
 with a rent still covers about 97% of the contracts, but only about 47% of the municipalities.
 
-### Publisher gap in 2026Q1
+### Publisher gap in 2026Q1, and how it is filled
 
 2026Q1 has a rent for only 36 municipalities. 222 municipalities with 10 or more contracts have
-`renda` empty there, while the cumulative Jan-Jun 2026 rows are complete. Open question for
-phase 1: Q1 could be recovered from the cumulative and Q2 rows (contract-weighted), but the
-result would be an estimate, and rounding is unknown. Until tested, 2026Q1 is treated as missing
-and must not be used as a target.
+`renda` empty there, while the cumulative Jan-Jun 2026 rows are complete.
+
+A cumulative rent is the contract-weighted mean of its quarters, so a missing quarter follows from
+the cumulative rows: Q1 from Jan-Jun and Apr-Jun, Qk from the cumulative up to k and up to k-1.
+`scripts/validate_recovery.py` tests this on 2019 to 2025: it hides each published Q1 rent with 10
+or more contracts, recovers it, and compares. In every year the maximum relative error is below
+0.007% (rounding), for 91 to 98% of the rents (the rest lack a usable cumulative row).
+
+Applied to 2026Q1, it fills 215 of the 222. Of the 253 municipalities with 10 or more contracts, 251 now have
+a rent and 2 stay empty (their contract counts do not add up, or a cumulative row is missing). The panel has a
+`recovered` flag. Two limits on purpose:
+
+- Only rows with 10 or more contracts are recovered. Rents under that threshold are hidden by the
+  publisher, and its licence forbids reversing the anonymisation, so those are never derived.
+- A recovery needs the contract counts to add up exactly; otherwise the rent stays missing.
+
+Whether the publisher will later publish the Q1 values itself is unknown. The model code must not
+depend on the recovered rows: results are reported with and without them.
 
 ### How much rents move
 
@@ -54,12 +68,20 @@ allows reuse, redistribution and derived works worldwide, with attribution. The 
 downloads the data at run time instead of committing it, and credits the source in the README and
 the report. This note is my reading of the licence page, not legal advice.
 
+## Cleaned panel
+
+`python -m rentmodel.ingest` downloads the three files to `data/raw/` (git-ignored, cached).
+`python -m rentmodel.clean` writes `data/processed/panel.parquet` (20,324 rows: municipality x
+disjoint quarter with contracts, rent, `recovered`, comarca, province, population) and
+`annual.parquet` (15,297 yearly rows, 2007 on). After cleaning: rent is missing in about 51% of
+panel rows, comarca and province in none, population in none.
+
 ## Comarca and province
 
 Dataset "Dades generals dels ens locals de Catalunya" (`6nei-4b44`). Its 10-digit municipality
 code starts with the 5-digit INE code, so the join is on `code[:5]`: **945 of 945** municipalities
-map to a comarca and a province. The rent dataset's province can also be read from the first two
-digits of the INE code (08, 17, 25, 43).
+map to a comarca. The source leaves the province empty on some rows, so the province is read from
+the first two digits of the INE code (08 Barcelona, 17 Girona, 25 Lleida, 43 Tarragona).
 
 ## Population: INE Padrón
 

@@ -6,5 +6,5 @@ __pycache__/
 .cache/
 mlruns/
 mlflow.db
-data/raw/
 .claude/
+data/
